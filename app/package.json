@@ -1,0 +1,34 @@
+{
+  "name": "feneq",
+  "private": true,
+  "version": "1.0.0",
+  "author": "kenji1337",
+  "license": "Apache-2.0",
+  "homepage": "https://github.com/keeenji1337/FenEQ",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "test": "vitest run",
+    "tauri": "tauri",
+    "test:window": "node test/window.mjs",
+    "extension": "node extension.mjs",
+    "test:extension": "node test/extension.mjs",
+    "licenses": "node licenses.mjs",
+    "release": "node release.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/geologica": "^5.3.1",
+    "@preact/signals": "^2.12.0",
+    "@tauri-apps/api": "^2.13.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/chrome": "^0.3.10",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

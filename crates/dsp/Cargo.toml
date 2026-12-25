@@ -1,0 +1,19 @@
+[package]
+name = "feneq-dsp"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Sound processing: equaliser, depth controls, limiter. No OS dependencies, also builds for WebAssembly."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+thiserror = "2"
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,393 @@
+/* FenEQ, © 2026 kenji1337. https://github.com/keeenji1337/FenEQ */
+/* SPDX-License-Identifier: Apache-2.0 */
+/* back: the column with applications. base: the sheet about the chosen one. touch, touched, pop: whatever can be pressed, and what opens over it. */
+:root {
+  --back: #0d0d0f; --base: #2a2a2d; --touch: #37373b; --touched: #48484d; --pop: #434348; --rail: #5a5a60;
+  --text: #f4f1ea; --soft: #cbc9c5; --dim: #a3a2a0; --accent: #f2b45c; --over: #ff9c93; --ink: #17171a;
+  --s1: #85683f; --s2: #665337; --s3: #4c4133; --s4: #3a352f;
+}
+
+:root { color-scheme: dark; }
+* { box-sizing: border-box; scrollbar-color: var(--rail) transparent; scrollbar-width: thin; }
+html, body, #app { height: 100%; }
+body {
+  margin: 0;
+  background: var(--back);
+  color: var(--text);
+  font: 15px/1.35 'Geologica Variable', 'Segoe UI', sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  overflow: hidden;
+}
+::selection { background: var(--accent); color: var(--ink); }
+h1, p { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; padding: 0; border: 0; border-radius: 10px; background: transparent; }
+button:disabled { cursor: default; opacity: 0.45; }
+/* For those who go through the window with Tab. After a click, any key at all would put a white frame around what was clicked. */
+:is(button, input):focus-visible { outline: none; }
+[data-tab] :is(button, input):focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.quiet { min-height: 40px; padding: 0 12px; border-radius: 9px; text-align: left; }
+.quiet:hover:enabled { background: color-mix(in oklab, var(--text) 10%, transparent); }
+.line { flex: none; min-height: 42px; padding: 0 16px; background: var(--touch); }
+.line:hover:enabled { background: var(--touched); }
+.primary { min-height: 42px; padding: 0 20px; background: var(--accent); color: var(--ink); font-weight: 600; }
+/* A switch with words lies on a plate of its own, as the blocks under the graph do, and so does what is done otherwise than the rest of a list. A plate parts what is over it from what is under it, so no lines are needed. */
+.quiet:is(.switch, .file) { background: color-mix(in oklab, var(--text) 8%, transparent); }
+.quiet:is(.switch, .file):hover:enabled { background: color-mix(in oklab, var(--text) 14%, transparent); }
+.quiet:is(.switch) { flex: none; width: 100%; height: auto; min-height: 52px; padding: 7px 12px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+/* A line with something said under it. */
+.words { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+small { font-size: 13px; font-weight: 400; color: var(--soft); overflow-wrap: anywhere; }
+small.set { color: var(--accent); }
+small.over { color: var(--over); }
+.clip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.window { position: relative; height: 100%; display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+main { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+/* The chosen application and the chosen preset are of one piece with it. */
+.sheet { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden auto; border-radius: 22px 0 0 22px; background: var(--base); }
+
+/* There is no title bar: these stand in the line of the header. Each can be pressed up to the very edge of the window. */
+.window-buttons { position: absolute; z-index: 8; right: 0; top: 0; display: flex; padding-right: 6px; }
+.window-buttons button { width: 42px; height: 76px; display: grid; place-items: center; border-radius: 0; color: var(--soft); }
+.window-buttons button:last-child { width: 48px; margin-right: -6px; padding-right: 6px; }
+[data-tab] .window-buttons button:focus-visible { outline-offset: -4px; }
+.window-buttons svg { border-radius: 10px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.window-buttons button:hover { color: var(--text); }
+.window-buttons button:hover svg { background: var(--touched); }
+.window-buttons button:last-child:hover { color: #fff; }
+.window-buttons button:last-child:hover svg { background: #c8402f; }
+
+aside { min-height: 0; display: flex; flex-direction: column; }
+/* Only for the pointer: one place out of the icons and of the card beside them. */
+.column { display: contents; }
+.brand .logo { width: 56px; height: 56px; }
+.brand { flex: none; height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; font-size: 14px; font-weight: 600; line-height: 1.2; }
+
+/* What sounds. The chosen row and the sheet are one piece. */
+.icon { flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 50%; }
+.icon img { width: 100%; height: 100%; object-fit: contain; }
+.icon.tile { background: #f5f3ee; }
+.icon.tile img { width: 58%; height: 58%; }
+.icon.letter { color: #fff; font-weight: 600; }
+.more-left { mask-image: linear-gradient(90deg, transparent, #000 48px); }
+.more-right { mask-image: linear-gradient(270deg, transparent, #000 48px); }
+.more-left.more-right { mask-image: linear-gradient(90deg, transparent, #000 48px calc(100% - 48px), transparent); }
+.more-up { mask-image: linear-gradient(transparent, #000 40px); }
+.more-down { mask-image: linear-gradient(0deg, transparent, #000 40px); }
+.more-up.more-down { mask-image: linear-gradient(transparent, #000 40px calc(100% - 40px), transparent); }
+
+/* As low as it takes for the first row to join the sheet under its round corner. */
+.sources { flex: 0 1 auto; min-height: 0; margin-top: 34px; padding: 32px 0 20px 12px; display: flex; flex-direction: column; gap: 20px; overflow: hidden auto; scroll-padding: 40px 0; scrollbar-width: none; }
+.group { flex: none; position: relative; display: flex; flex-direction: column; gap: 2px; }
+.group + .group::before { content: ''; position: absolute; left: 20px; top: -11px; width: 24px; height: 2px; border-radius: 1px; background: var(--touched); }
+.source { position: relative; isolation: isolate; height: 58px; border-radius: 18px 0 0 18px; }
+/* Short of the sheet, or it would show from under the round corner of the chosen row. */
+.source:hover:not(.active)::before { content: ''; position: absolute; z-index: -1; inset: 0 4px 0 0; border-radius: 18px; background: color-mix(in oklab, var(--text) 6%, transparent); }
+.source.active { background: var(--base); }
+.source.active::before, .source.active::after { content: ''; position: absolute; right: 0; width: 18px; height: 18px; pointer-events: none; }
+.source.active::before { top: -18px; background: radial-gradient(circle at 0 0, transparent 17.5px, var(--base) 18px); }
+.source.active::after { bottom: -18px; background: radial-gradient(circle at 0 100%, transparent 17.5px, var(--base) 18px); }
+.pick { width: 100%; height: 100%; display: flex; align-items: center; padding-left: 12px; border-radius: 14px; }
+[data-tab] .pick:focus-visible { outline-offset: -3px; }
+.face { position: relative; flex: none; width: 40px; height: 40px; }
+.face > .icon { position: relative; }
+/* Whatever changes with every frame has a layer of its own, or half of the window would be painted again with it. */
+.halo, .block svg { will-change: transform; }
+.halo { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+.badge { position: absolute; right: -4px; bottom: -4px; padding: 2px; border-radius: 50%; background: var(--back); }
+.source.active .badge { background: var(--base); }
+.state { display: none; position: absolute; right: -2px; top: -2px; width: 13px; height: 13px; border: 2.5px solid var(--back); border-radius: 50%; background: var(--accent); }
+.source.active .state { border-color: var(--base); }
+.source:is(.on, .failed) .state { display: block; }
+.source.failed .state { background: var(--over); }
+/* An icon is grey while nothing is done to the sound, in the column and in the header alike. */
+.face > :is(.icon, .badge), .power .icon { transition: opacity 0.12s, filter 0.12s; }
+.source:not(.on) .face > :is(.icon, .badge, .halo), .power[aria-checked='false'] .icon { filter: grayscale(1); }
+.source:not(.on) .face > .icon, .power[aria-checked='false'] .icon { opacity: 0.45; }
+.source:not(.on):hover .face > .icon, .power[aria-checked='false']:hover .icon { opacity: 0.75; }
+.switch { flex: none; width: 48px; height: 48px; display: grid; place-items: center; }
+.track { width: 40px; height: 24px; padding: 3px; border-radius: 12px; background: var(--rail); }
+.knob { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--soft); transition: transform 0.12s; }
+.switch[aria-checked='true'] .track { background: var(--accent); }
+.switch[aria-checked='true'] .knob { background: var(--ink); transform: translateX(16px); }
+
+/* About the icon under the pointer. Its left edge is bare, so that the pointer does not leave it on the way. */
+.card { position: fixed; z-index: 12; left: 0; top: 0; padding-left: 8px; }
+.card > div { min-width: 212px; max-width: 320px; padding: 11px 6px 6px; display: flex; flex-direction: column; border-radius: 14px; background: var(--pop); box-shadow: 0 12px 30px rgb(0 0 0 / 0.45); }
+.card :is(b, p) { padding: 0 12px; overflow-wrap: anywhere; }
+.card b { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.card p { margin-top: 2px; font-size: 13px; color: var(--soft); }
+.card .quiet { width: 100%; }
+.card .switch { margin-top: 10px; }
+.away { margin-top: 2px; font-size: 14px; color: var(--soft); }
+.away:hover { color: var(--text); }
+
+/* What does not sound yet can be added here, and the program itself set up. */
+.foot { flex: none; margin-top: auto; padding: 10px 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.foot > .popup > button { width: 100%; min-height: 48px; padding: 0 12px; border-radius: 16px; color: var(--soft); }
+.foot > .popup > button:is(:hover, [aria-expanded='true']) { color: var(--text); }
+.foot > .popup > button .icon { position: relative; width: 40px; height: 40px; }
+.foot > .popup:first-child:not(:last-child) > button .icon { background: var(--touch); }
+.foot .menu { left: 0; right: auto; top: auto; bottom: 56px; width: 340px; }
+.apps > p { padding: 10px 12px 8px; font-size: 15px; font-weight: 600; text-wrap: pretty; }
+.found { max-height: min(420px, 100vh - 280px); overflow: hidden auto; }
+.found .quiet { position: relative; width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; }
+/* From one name to the next. The one under the pointer has an outline of its own. */
+.found .quiet + .quiet::before { content: ''; position: absolute; left: 52px; right: 12px; top: 0; height: 1px; background: color-mix(in oklab, var(--text) 12%, transparent); }
+.found .quiet:hover::before, .found .quiet:hover + .quiet::before { opacity: 0; }
+.found .icon { font-size: 13px; }
+.file { flex: none; min-height: 48px; margin-top: 6px; display: flex; align-items: center; gap: 16px; padding: 0 16px; }
+.file svg { flex: none; color: var(--soft); }
+.foot .settings { width: 372px; }
+.program { display: grid; grid-template-columns: 34px 1fr auto; gap: 0 12px; align-items: baseline; padding: 10px 12px 12px 10px; }
+.program .logo { grid-row: 1 / 4; align-self: center; }
+.program b { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.program p { grid-column: 2 / -1; font-size: 13px; color: var(--soft); }
+.program .version { grid-area: 1 / 3; }
+.settings .fresh { color: var(--accent); }
+.settings .quiet:has(small) { padding-block: 8px; }
+/* Something new behind this button. */
+.dot { position: absolute; right: 6px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.settings dl { margin: 14px 12px 10px; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: var(--soft); }
+.settings dl > div { display: flex; justify-content: space-between; gap: 16px; }
+.settings dd { margin: 0; color: var(--text); text-align: right; }
+
+/* The menu by the clock: a window of its own, as large as this. */
+body:has(.tray) { background: var(--base); }
+.tray { width: 312px; padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.tray .quiet { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 12px; }
+.tray .logo { width: 28px; height: 28px; margin: 0 -2px; }
+.tray b { font-weight: 600; }
+
+.there { flex: none; margin-left: auto; padding-left: 8px; font-size: 13px; color: var(--soft); }
+
+.corner { flex: none; position: relative; z-index: 6; height: 76px; display: flex; align-items: center; justify-content: flex-end; padding-right: 150px; }
+header { flex: none; position: relative; z-index: 6; }
+.top { display: flex; align-items: center; gap: 13px; height: 66px; padding: 10px 150px 0 28px; }
+.top > .popup { margin-left: auto; }
+.power { flex: none; position: relative; width: 42px; height: 42px; border-radius: 50%; }
+.power svg { position: absolute; right: -4px; bottom: -4px; box-sizing: content-box; padding: 2px; border: 3px solid var(--back); border-radius: 50%; background: var(--accent); fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+.power[aria-checked='false'] svg { background: var(--rail); stroke: var(--text); }
+.power:hover[aria-checked='true'] .icon { opacity: 0.8; }
+.heading { flex: 0 1 auto; min-width: 0; }
+h1 { font-size: 30px; font-weight: 600; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
+.heading h1 { font-size: 22px; line-height: 1.2; }
+.heading h1, .where { white-space: nowrap; }
+.where { font-size: 13px; color: var(--soft); overflow: hidden; text-overflow: ellipsis; }
+/* The sheet begins at the same height whatever is said here. */
+.trouble { max-width: 74ch; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.2; color: var(--over); text-wrap: pretty; }
+/* It may stay for days, so it covers nothing. */
+.offer { flex: none; margin-left: auto; min-height: 40px; display: flex; align-items: center; padding: 0 4px 0 14px; border-radius: 12px; background: var(--base); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+p.offer { padding-right: 14px; color: var(--soft); }
+.offer .quiet { min-height: 32px; margin-left: 8px; font-size: 14px; color: var(--accent); }
+.offer .later { margin-left: 0; color: var(--soft); }
+.corner .offer { margin-right: 13px; }
+.offer + .popup { margin-left: 0; }
+header .line { min-height: 34px; padding: 0 13px; font-size: 14px; background: var(--base); }
+header .line:hover:enabled { background: var(--touch); }
+.scope { flex: none; display: flex; padding: 3px; border-radius: 10px; background: var(--base); }
+.scope button { min-height: 30px; padding: 0 12px; border-radius: 8px; font-size: 14px; color: var(--soft); }
+.scope button:hover { color: var(--text); }
+.scope button[aria-pressed='true'] { background: var(--touched); color: var(--text); }
+header .original { flex: none; margin-bottom: 6px; }
+header .original[aria-pressed='true'], header .original[aria-pressed='true']:hover:enabled { background: var(--accent); color: var(--ink); }
+
+.popup { position: relative; flex: none; }
+.menu { position: absolute; z-index: 9; right: 0; top: 48px; width: 300px; padding: 6px; border-radius: 14px; background: var(--pop); box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); display: flex; flex-direction: column; }
+.menu form { display: flex; gap: 6px; padding: 4px; }
+.menu form input { flex: 1; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--rail); border-radius: 8px; background: var(--base); }
+.menu form .primary { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; }
+/* It is about the window, like the buttons it stands by. */
+main :is(.top, .corner) > .popup { padding-right: 9px; border-right: 1px solid color-mix(in oklab, var(--text) 16%, transparent); }
+main .look { width: 42px; min-height: 42px; padding: 0; display: grid; place-items: center; background: none; color: var(--soft); }
+main .look:hover:enabled { background: var(--touched); color: var(--text); }
+.look svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.menu form p { flex: 1 0 100%; padding: 2px 6px 4px; font-size: 14px; color: var(--over); }
+.menu form:has(p) { flex-wrap: wrap; }
+.at-pointer { position: fixed; z-index: 11; right: auto; }
+.at-pointer > p { padding: 8px 12px; font-size: 14px; color: var(--soft); text-wrap: pretty; }
+.hover-tip { position: fixed; z-index: 12; left: 0; top: 0; max-width: 340px; padding: 6px 11px; border-radius: 9px; background: var(--pop); box-shadow: 0 8px 22px rgb(0 0 0 / 0.4); font-size: 13px; color: var(--text); overflow-wrap: anywhere; pointer-events: none; }
+.looks { width: 248px; }
+.looks [role='group'] { display: flex; flex-direction: column; gap: 2px; }
+.looks .quiet { min-height: 54px; display: flex; align-items: center; gap: 12px; padding: 0 10px; }
+.looks [aria-pressed='true'] { background: color-mix(in oklab, var(--text) 14%, transparent); }
+.looks svg { flex: none; border-radius: 6px; background: var(--back); fill: var(--rail); }
+.looks [aria-pressed='true'] svg { fill: var(--accent); }
+
+/* Presets are bookmarks at the top of the sheet, as the applications are on its left. */
+.sounds { display: flex; align-items: flex-end; gap: 10px; padding: 8px 18px 0 17px; }
+.outline { flex: none; width: 38px; height: 20px; fill: none; stroke: var(--rail); stroke-width: 2.8; stroke-linejoin: round; }
+.strip [aria-pressed='true'] .outline { stroke: var(--accent); }
+.strip { position: relative; flex: 1; min-width: 0; display: flex; }
+.scroll { flex: 0 1 auto; min-width: 0; display: flex; padding: 0 7px; overflow: auto hidden; scroll-padding: 0 48px; scrollbar-width: none; }
+.preset { position: relative; flex: none; max-width: 240px; min-height: 44px; margin: 0 7px; display: flex; align-items: center; gap: 8px; padding: 0 14px 0 10px; border-radius: 14px 14px 0 0; color: var(--soft); }
+[data-tab] .preset:focus-visible { outline-offset: -3px; }
+.strip .preset:hover { background: linear-gradient(color-mix(in oklab, var(--text) 8%, transparent), transparent); color: var(--text); }
+.strip .preset.asked { background: var(--touch); }
+.strip .preset[aria-pressed='true'] { background: var(--base); color: var(--text); font-weight: 600; }
+.preset[aria-pressed='true']::before, .preset[aria-pressed='true']::after { content: ''; position: absolute; bottom: 0; width: 14px; height: 14px; pointer-events: none; }
+.preset[aria-pressed='true']::before { left: -14px; background: radial-gradient(circle at 0 0, transparent 13.5px, var(--base) 14px); }
+.preset[aria-pressed='true']::after { right: -14px; background: radial-gradient(circle at 100% 0, transparent 13.5px, var(--base) 14px); }
+/* While one is dragged the others move aside. Once it is dropped, all of them are in their places at once. */
+.sorting, .sorting .preset { cursor: grabbing; }
+.sorting .preset:not(.held) { transition: transform 0.16s; }
+.strip .preset.held { z-index: 1; background: var(--touched); color: var(--text); }
+.more { width: 44px; min-height: 44px; padding: 0; display: grid; place-items: center; color: var(--soft); }
+
+/* The graph. There is one line of one thickness, and nothing else looks like a line. */
+.graph { position: relative; z-index: 0; flex: 1 1 300px; min-height: 230px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) 104px; padding-top: 12px; }
+/* Above the graph and never over it. Its height is the same with a point chosen and without. */
+.tools { position: relative; z-index: 7; grid-column: 1 / -1; height: 46px; display: flex; align-items: center; gap: 14px; padding: 0 18px 0 16px; }
+.steps { display: flex; margin-right: auto; }
+.steps .quiet { min-height: 38px; display: flex; align-items: center; gap: 8px; color: var(--soft); }
+.steps .quiet:hover:enabled { color: var(--text); }
+.plot { position: relative; min-width: 0; touch-action: none; }
+/* Clicks are for the graph as a whole: a shape under the pointer may be gone by the second one. */
+.plot > canvas, .plot > svg, .line-of-sound { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.plot > canvas { width: calc(100% + 104px); }
+.plot > svg { mask-image: linear-gradient(90deg, #000 94%, transparent); }
+.plot > .line-of-sound { mask-image: linear-gradient(90deg, #000 98.4%, transparent); }
+.plot > svg .zone { fill: var(--accent); fill-opacity: 0.1; }
+.hill stop { stop-color: var(--c, var(--accent)); }
+.hill .slope { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.hill .bright { stroke-width: 2.5; }
+.line-of-sound { z-index: 2; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.25s; }
+.line-of-sound stop { stop-color: var(--text); }
+.line-of-sound.off, .idle .volume .slider { opacity: 0.42; }
+.sum { position: absolute; left: 28px; bottom: 40px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--soft); pointer-events: none; }
+.sum::before { content: ''; width: 18px; height: 3px; border-radius: 2px; background: var(--text); opacity: 0.8; }
+.db, .hz { position: absolute; white-space: nowrap; pointer-events: none; }
+.db { left: 0; right: 0; height: 0; border-top: 1px solid color-mix(in oklab, var(--text) 6%, transparent); font-size: 12px; color: var(--dim); }
+.db.zero { border-color: color-mix(in oklab, var(--text) 18%, transparent); }
+.db span { position: absolute; right: 8px; bottom: 3px; }
+.hz { bottom: 12px; transform: translateX(-50%); font-size: 13px; color: var(--soft); }
+.point { position: absolute; z-index: 4; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; display: grid; place-items: center; cursor: grab; touch-action: none; transition: left 0.24s cubic-bezier(0.2, 0.7, 0.3, 1), top 0.24s cubic-bezier(0.2, 0.7, 0.3, 1); }
+.dragging .point { transition: none; }
+.point:active { cursor: grabbing; }
+.point span { width: 16px; height: 16px; border: 3px solid var(--c, var(--accent)); border-radius: 50%; background: var(--base); transition: transform 0.15s; }
+.view-2 .point span { width: 18px; height: 18px; background: var(--c); border-color: var(--base); box-shadow: 0 0 0 2px var(--c); }
+.point:hover span { transform: scale(1.3); }
+.point.active { z-index: 5; }
+.point.active span { background: var(--c, var(--accent)); transform: scale(1.3); }
+.view-2 .point.active span { box-shadow: 0 0 0 2px var(--text); }
+.tip { position: absolute; z-index: 6; padding: 5px 10px; border-radius: 8px; background: var(--text); color: var(--ink); font-size: 14px; white-space: nowrap; pointer-events: none; }
+.about { z-index: 3; bottom: 40px; transform: translateX(-50%); }
+.plot .hint { position: absolute; left: 0; right: 0; top: 26%; text-align: center; color: var(--soft); pointer-events: none; }
+/* While nothing is done to the sound everything that would do it is grey, like the icon, and out of focus. What is left in colour is the way to switch it on. The line of 0 dB is in the very middle of the graph: the words stand on one side of it, the button on the other, equally far. */
+.plot, .volume, .depth, .columns, .graph > .limit { transition: opacity 0.35s, filter 0.35s; }
+.window.off :is(.plot, .volume, .depth, .columns, .graph > .limit) { opacity: 0.4; filter: grayscale(1) blur(3px); }
+.window.off .volume .slider { opacity: 1; }
+.untouched { position: absolute; z-index: 6; grid-area: 2 / 1 / 3 / -1; inset: 0; display: grid; grid-template-rows: 1fr 1fr; justify-items: center; row-gap: 36px; pointer-events: none; font-size: 22px; font-weight: 600; line-height: 1; text-align: center; }
+.untouched p { align-self: end; }
+.untouched button { align-self: start; pointer-events: auto; min-height: 54px; padding: 0 30px 0 26px; border-radius: 14px; display: flex; align-items: center; gap: 12px; font-size: 18px; }
+.untouched button:hover { transform: scale(1.04); }
+.untouched .sign { width: 20px; height: 20px; }
+.sign { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.number { height: 34px; padding: 0 2px; border: 0; border-bottom: 1px solid var(--rail); background: transparent; color: var(--text); text-align: right; user-select: text; }
+.add { min-height: 38px; padding: 0 14px 0 10px; display: flex; align-items: center; gap: 8px; }
+.bar { position: relative; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.bar label { display: flex; align-items: baseline; gap: 5px; color: var(--soft); }
+.bar .freq .number { width: 58px; }
+.bar .gain .number { width: 50px; }
+.bar .width { align-items: center; gap: 10px; }
+.bar .width .slider { width: 74px; height: 40px; }
+.bar .remove { margin-left: -4px; color: var(--soft); }
+.bar .remove:hover { color: var(--text); }
+.kind { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 10px; }
+.kind svg:first-child, .kinds [aria-pressed='true'] svg { color: var(--accent); }
+/* As low as it can be: what it changes is right under it. */
+.shapes { position: static; }
+.kinds { right: 0; top: 48px; width: 556px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.kinds button { min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0; font-size: 14px; white-space: nowrap; }
+.kinds svg { width: 42px; height: 26px; color: var(--soft); }
+.kinds p { grid-column: 1 / -1; padding: 6px 0 4px; text-align: center; font-size: 14px; color: var(--soft); }
+.kinds [aria-pressed='true'] { background: color-mix(in oklab, var(--text) 14%, transparent); }
+
+.slider { appearance: none; margin: 0; border-radius: 4px; cursor: pointer; background: linear-gradient(to right, var(--accent) var(--share), var(--rail) var(--share)) no-repeat center / 100% 3px; }
+.slider::-webkit-slider-thumb { appearance: none; box-sizing: content-box; width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--base); background: var(--accent); }
+.volume { position: relative; z-index: 3; min-height: 0; padding: 12px 0 6px; display: flex; flex-direction: column; align-items: center; gap: 12px; white-space: nowrap; }
+.volume label { font-size: 13px; color: var(--soft); }
+.volume .slider { flex: 1 1 0; min-height: 0; width: 44px; writing-mode: vertical-lr; direction: rtl; background: linear-gradient(to top, var(--accent) var(--share), var(--rail) var(--share)) no-repeat center / 3px 100%; }
+
+/* Bass and space. The slider itself is invisible and covers the whole block. */
+.grip { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+.grip.vertical { writing-mode: vertical-lr; direction: rtl; cursor: ns-resize; }
+[data-tab] :is(.block, .meter, .pillar, .limit > .hardness):has(.grip:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.name { display: flex; align-items: baseline; justify-content: space-between; gap: 0 8px; white-space: nowrap; }
+.name > :first-child { overflow: hidden; text-overflow: ellipsis; }
+.over { color: var(--over); }
+.over.none { color: var(--dim); }
+.hardness { position: relative; height: 40px; border-radius: 12px; background: var(--touch); }
+.hardness .ends { display: flex; justify-content: space-between; padding: 4px 11px 0; font-size: 12px; line-height: 15px; }
+.hardness .ends > :first-child { color: color-mix(in oklab, var(--soft) var(--share), var(--text)); }
+.hardness .ends > :last-child { color: color-mix(in oklab, var(--text) var(--share), var(--soft)); }
+.hardness .rail { bottom: 10px; }
+.hardness.upright { height: 66px; overflow: hidden; }
+.hardness.upright .ends { position: relative; z-index: 1; pointer-events: none; height: 100%; flex-direction: column-reverse; align-items: center; padding: 6px 0; }
+.depth { flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(158px, 1fr); gap: 12px; padding: 14px 24px 22px 28px; }
+.depth > div { min-width: 0; }
+
+.block { position: relative; height: 112px; border-radius: 14px; overflow: hidden; background: var(--touch); }
+.block svg { position: absolute; left: 0; top: 4px; width: 100%; height: 76px; }
+.block path { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.block .body { fill: var(--s1); }
+.block .edge { stroke: var(--accent); stroke-width: 3; }
+.block .lost { stroke: var(--over); stroke-width: 3; }
+.block.plain svg { height: 64px; }
+.block .hardness { position: absolute; inset: 0; height: auto; border-radius: 0; background: none; }
+.block .hardness .ends { position: absolute; inset: auto 0 26px; padding: 0 12px; }
+.block .hardness .rail { bottom: 13px; }
+.rail { position: absolute; left: 12px; right: 12px; bottom: 13px; height: 3px; border-radius: 2px; background: linear-gradient(to right, var(--accent) var(--share), var(--rail) var(--share)); }
+.rail span { position: absolute; top: -7px; left: var(--share); width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent); }
+.blocks .name { padding: 8px 2px 0; }
+.blocks .name > :last-child:not(.over) { color: var(--dim); }
+.blocks .name > .set:last-child { color: var(--accent); }
+
+.meter { position: relative; height: 62px; border-radius: 14px; background: var(--touch); }
+.meter .name { padding: 10px 13px 0; }
+.meter .name > .set { color: var(--accent); }
+.meter .rail { bottom: 15px; }
+.bars .limit { height: 62px; display: flex; flex-direction: column; justify-content: space-between; }
+.bars .limit .name { font-size: 13px; line-height: 16px; }
+
+.view-3 .graph { padding-bottom: 20px; }
+.columns { position: relative; height: 118px; }
+.pillar { position: absolute; inset: 0 auto 0; border-radius: 14px; overflow: hidden; background: var(--touch); }
+:is(.pillar, .hardness) > .fill { position: absolute; inset: auto 0 0; height: var(--share); border-top: 3px solid var(--accent); background: linear-gradient(to top, transparent, var(--s1)); }
+.pillar .name { position: relative; flex-wrap: wrap; padding: 12px 14px 0; font-weight: 500; }
+.pillar .name > :last-child { font-size: 20px; font-weight: 400; }
+.pillar:first-child { border-radius: 0 14px 14px 0; }
+.graph > .limit { padding: 0 12px 0 10px; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px; font-size: 13px; }
+.graph > .limit .name { flex-direction: column; align-items: center; }
+
+@media (max-width: 1240px) {
+  .top { padding-left: 24px; gap: 12px; }
+  .sounds { padding: 8px 14px 0 13px; }
+  .preset { gap: 7px; padding: 0 10px 0 7px; }
+  .depth { gap: 10px; padding: 12px 18px 16px 24px; }
+  .block { height: 100px; }
+  .block svg { height: 66px; }
+  .meter .name { padding: 11px 10px 0; font-size: 14px; }
+}
+
+.empty { margin: auto; max-width: 460px; padding: 40px; text-align: center; }
+.empty p { margin-top: 10px; color: var(--soft); line-height: 1.5; text-wrap: pretty; }
+.notice { position: fixed; z-index: 10; left: 50%; bottom: 24px; max-width: min(720px, calc(100% - 48px)); display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 18px; border-radius: 14px; background: var(--pop); box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); transform: translateX(-50%); user-select: text; overflow-wrap: anywhere; }
+.notice .quiet { flex: none; color: var(--accent); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.connect { width: 100%; max-width: 760px; margin: auto; padding: 40px; }
+.connect p { margin-top: 12px; color: var(--soft); line-height: 1.5; text-wrap: pretty; }
+.connect ol { margin: 28px 0; padding: 0; list-style: none; counter-reset: step; }
+.connect li { display: flex; align-items: center; gap: 20px; padding: 18px 0; border-top: 1px solid var(--touched); counter-increment: step; }
+.connect li:last-child { border-bottom: 1px solid var(--touched); }
+.connect li::before { content: counter(step); flex: none; width: 20px; color: var(--accent); font-size: 22px; font-weight: 600; }
+.connect li div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.connect b { font-weight: 600; }
+.connect li span { color: var(--dim); font-size: 14px; line-height: 1.5; }
+.connect code { padding: 1px 6px; border-radius: 6px; background: var(--back); color: var(--text); font: inherit; user-select: text; }
+.connect button { flex: none; min-width: 176px; }

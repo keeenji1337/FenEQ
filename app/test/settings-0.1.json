@@ -1,0 +1,33 @@
+{
+  "sources": {
+    "chrome.exe": {
+      "on": true,
+      "title": "Google Chrome",
+      "preset": "Мой",
+      "changed": true,
+      "sound": {
+        "bands": [
+          { "kind": "lowShelf", "freq": 91.5, "gainDb": 29.7, "q": 0.7 },
+          { "kind": "bell", "freq": 240.0, "gainDb": -4.0, "q": 1.5 },
+          { "kind": "highShelf", "freq": 9000.0, "gainDb": 3.0, "q": 0.8 },
+          { "kind": "lowCut", "freq": 25.0, "gainDb": 1.0, "q": 0.9 },
+          { "kind": "highCut", "freq": 18000.0, "gainDb": 2.0, "q": 1.1 }
+        ],
+        "volumeDb": -6.5,
+        "depth": { "weight": 0.1, "punch": 0.2, "density": 0.3, "stage": 0.4, "air": 0.5 },
+        "limit": "hard"
+      }
+    }
+  },
+  "presets": [
+    {
+      "name": "Мой",
+      "sound": {
+        "bands": [],
+        "volumeDb": 3.0,
+        "depth": { "weight": 0.6, "punch": 0.7, "density": 0.8, "stage": 0.9, "air": 1.0 },
+        "limit": "hard"
+      }
+    }
+  ]
+}

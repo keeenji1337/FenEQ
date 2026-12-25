@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "FenEQ",
+  "version": "1.0.0",
+  "minimum_chrome_version": "120",
+  "description": "Эквалайзер FenEQ для отдельных вкладок и сайтов. Работает вместе с программой FenEQ. Автор kenji1337.",
+  "homepage_url": "https://github.com/keeenji1337/FenEQ",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsGZH8O8jdVrwV8G7IAA8ktO+UXlcbW3KNGOlLTcFuPaw99zNDazzYQIGV7x0pZpQ8lALkdlPS3qi4bR/kYlJlWCBkt+d1IruN7g4jGuturDF4nuq1in/xDUxv8GysnrEjSTMuIHGP81ziFGSgFeQf5EDHkW/67yPLTry+6qhjIbN96OTrlr2NvkFPS9V17Lc6rC5e7I5XA9ublTTewT+UTeTJI6116xvsdM/s/tnORjdI3BkvrayHR36pvLnN01vc1Aw4Mx5RFKQADDM8O28Vz9Gg9qdwxcPpq277uu4AYpBYTZDu80RPvne95kwefKt89ujTTtAtC/albugIeTYxwIDAQAB",
+  "icons": {
+    "32": "icons/32.png",
+    "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Открыть эту вкладку в FenEQ"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "alarms",
+    "favicon",
+    "nativeMessaging",
+    "offscreen",
+    "scripting",
+    "storage",
+    "tabCapture",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "worklet.js",
+        "core.wasm"
+      ],
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ]
+    }
+  ]
+}

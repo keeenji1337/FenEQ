@@ -1,0 +1,50 @@
+[package]
+name = "feneq"
+version.workspace = true
+authors.workspace = true
+license.workspace = true
+repository.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Equaliser for a single application, with depth controls"
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+windows = { version = "0.62.2", features = ["Win32_Security_Cryptography"] }
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+base64 = "0.23"
+dirs = "7"
+log = "0.4.35"
+png = "0.18"
+realfft = "3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-log = "2"
+tauri-plugin-single-instance = "2"
+# The TLS of Windows itself: nothing of our own to keep safe.
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "system-proxy"] }
+tokio = { version = "1.55", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+windows-registry = "0.6.1"
+feneq-dsp = { path = "../../crates/dsp" }
+feneq-engine = { path = "../../crates/engine" }
+windows = { version = "0.62.2", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }

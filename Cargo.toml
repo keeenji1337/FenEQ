@@ -1,0 +1,38 @@
+[workspace]
+resolver = "3"
+members = ["crates/dsp", "crates/engine", "crates/web", "app/src-tauri"]
+
+[workspace.package]
+version = "1.0.0"
+authors = ["kenji1337"]
+license = "Apache-2.0"
+repository = "https://github.com/keeenji1337/FenEQ"
+edition = "2024"
+publish = false
+
+[workspace.lints.rust]
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+debug = 1
+lto = "thin"
+
+# Audio code is unusably slow without optimisation, tests included.
+[profile.dev]
+opt-level = 2
+
+# The window itself does no heavy work, and it is what gets rebuilt most often.
+[profile.dev.package.feneq]
+opt-level = 0
+
+[profile.web]
+inherits = "release"
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = 0
+strip = true
